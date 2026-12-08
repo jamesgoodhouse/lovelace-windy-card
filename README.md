@@ -145,6 +145,7 @@ own height (185px, or `height` if you set one) in every mode.
 | ------------------------ | ------- | ------- | ----------------------------------------------------------------------------------- |
 | `static_map`             | boolean | `false` | Disable map interaction. Adds a high-contrast toggle button to the vertical toolbar |
 | `autoplay`               | boolean | `false` | Automatically play the map animation                                                |
+| `autoplay_overlays`      | list    | —       | Limit `autoplay` to these layers; the others stay at the current time (see below)   |
 | `show_marker`            | boolean | `false` | Show a pin at the detail location                                                   |
 | `show_spot`              | boolean | `false` | Show the spot forecast popup                                                        |
 | `show_pressure`          | boolean | `false` | Overlay pressure isolines (not available for radar/satellite)                       |
@@ -383,6 +384,20 @@ zoom: 6
 ```
 
 While a loop of two or more layers is configured, the map toolbar shows a loop button. It shows the loop's state: highlighted with a repeat icon while the loop runs, plain with a crossed-out repeat icon while it is stopped. Stopping holds the layer currently on screen. When you start the loop again, the held layer gets its full `overlay_loop_delay` before the next one. The button works from the keyboard (<kbd>Enter</kbd> or <kbd>Space</kbd>). The stop is not saved: reloading the dashboard or changing `overlay_loop` starts the loop again.
+
+To play the timeline for some layers in the loop but not others, list them in `autoplay_overlays`. Here the radar animates through its recent frames, while the wind map stays at the current hour:
+
+```yaml
+type: custom:windy-card
+overlay_loop:
+  - radar
+  - wind
+autoplay: true
+autoplay_overlays:
+  - radar
+```
+
+`autoplay_overlays` only narrows `autoplay`: without `autoplay: true` no layer plays. It accepts a YAML list or a comma-separated string, and applies to whichever layer is on the map, whether it comes from `overlay`, `overlay_entity` or `overlay_loop`.
 
 <!-- ha-marketplace:exclude-start -->
 

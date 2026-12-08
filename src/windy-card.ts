@@ -50,6 +50,17 @@ const isLatitude = (value: unknown): value is number =>
 const isLongitude = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 180;
 
+/** A list of layers from YAML: a proper list, or a comma-separated string. Anything else is empty. */
+const parseOverlayList = (value: unknown): string[] => {
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+  }
+  return Array.isArray(value) ? value : [];
+};
+
 export class WindyCard extends LitElement implements LovelaceCard {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config!: WindyCardConfig;
@@ -92,14 +103,10 @@ export class WindyCard extends LitElement implements LovelaceCard {
     delete newConfig.zone_entity;
 
     if (newConfig.overlay_loop) {
-      if (typeof newConfig.overlay_loop === 'string') {
-        newConfig.overlay_loop = (newConfig.overlay_loop as string)
-          .split(',')
-          .map((s) => s.trim())
-          .filter((s) => s.length > 0);
-      } else if (!Array.isArray(newConfig.overlay_loop)) {
-        newConfig.overlay_loop = [];
-      }
+      newConfig.overlay_loop = parseOverlayList(newConfig.overlay_loop);
+    }
+    if (newConfig.autoplay_overlays) {
+      newConfig.autoplay_overlays = parseOverlayList(newConfig.autoplay_overlays);
     }
 
     if (newConfig.overlay_loop_delay !== undefined) {
@@ -1036,10 +1043,22 @@ export class WindyCard extends LitElement implements LovelaceCard {
     if (this._config.show_spot) params.set('detail', 'true');
     if (this._config.show_pressure && !isRadarOrSatellite) params.set('pressure', 'true');
     if (this._config.hide_message) params.set('message', 'true');
-    if (this._config.autoplay) params.set('play', 'true');
+    if (this._shouldAutoplay(overlay)) params.set('play', 'true');
     params.set('lang', this.hass?.language || 'en');
 
     return `${EMBED_URL}?${params.toString()}`;
+  }
+
+  /**
+   * `autoplay` runs Windy's timeline; `autoplay_overlays`, when set, keeps it to the layers it
+   * names. A loop of radar and wind can then animate the radar frames while the wind forecast
+   * stays at the current hour, instead of every layer playing or none.
+   */
+  private _shouldAutoplay(overlay: string): boolean {
+    if (!this._config.autoplay) return false;
+    const only = this._config.autoplay_overlays;
+    if (!Array.isArray(only) || only.length === 0) return true;
+    return only.some((o) => normalizeOverlay(o) === overlay);
   }
 
   private _renderMap() {

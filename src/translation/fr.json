@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "Masquer le bouton plein écran",
       "no_padding": "Supprimer le rembourrage et la bordure (pleine largeur)",
       "static_map": "Carte statique (désactiver les interactions)",
-      "autoplay": "Lecture automatique de l'animation"
+      "autoplay": "Lecture automatique de l'animation",
+      "autoplay_overlays": "Lecture automatique uniquement pour ces couches (vide : toutes)"
     },
     "options": {
       "default_mode": {

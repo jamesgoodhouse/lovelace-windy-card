@@ -589,6 +589,14 @@ export class WindyCardEditor extends LitElement implements LovelaceCardEditor {
               schema: [
                 { name: 'static_map', selector: { boolean: {} } },
                 { name: 'autoplay', selector: { boolean: {} } },
+                ...(this._config.autoplay
+                  ? [
+                      {
+                        name: 'autoplay_overlays',
+                        selector: { select: { mode: 'dropdown', multiple: true, options: overlayOptions } },
+                      } as HaFormSchema,
+                    ]
+                  : []),
                 { name: 'show_marker', selector: { boolean: {} } },
                 { name: 'show_spot', selector: { boolean: {} } },
                 { name: 'allow_geolocation', selector: { boolean: {} } },

@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "Skjul fuldskærmsknap",
       "no_padding": "Fjern margen og kant (fuld bredde)",
       "static_map": "Statisk kort (deaktivér interaktion)",
-      "autoplay": "Afspil kortanimation automatisk"
+      "autoplay": "Afspil kortanimation automatisk",
+      "autoplay_overlays": "Afspil kun disse lag automatisk (tom: alle)"
     },
     "options": {
       "default_mode": {

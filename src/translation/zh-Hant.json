@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "隱藏全螢幕按鈕",
       "no_padding": "移除邊距和邊框 (全寬)",
       "static_map": "靜態地圖 (禁用互動)",
-      "autoplay": "自動播放地圖動畫"
+      "autoplay": "自動播放地圖動畫",
+      "autoplay_overlays": "僅自動播放這些圖層（留空：全部）"
     },
     "options": {
       "default_mode": {

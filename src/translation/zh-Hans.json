@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "隐藏全屏按钮",
       "no_padding": "移除边距和边框 (全宽)",
       "static_map": "静态地图 (禁用交互)",
-      "autoplay": "自动播放地图动画"
+      "autoplay": "自动播放地图动画",
+      "autoplay_overlays": "仅自动播放这些图层（留空：全部）"
     },
     "options": {
       "default_mode": {

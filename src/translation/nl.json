@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "Knop volledig scherm verbergen",
       "no_padding": "Padding en rand verwijderen (volledige breedte)",
       "static_map": "Statische kaart (interacties uitschakelen)",
-      "autoplay": "Kaartanimatie automatisch afspelen"
+      "autoplay": "Kaartanimatie automatisch afspelen",
+      "autoplay_overlays": "Alleen deze lagen automatisch afspelen (leeg: alle)"
     },
     "options": {
       "default_mode": {

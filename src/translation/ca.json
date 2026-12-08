@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "Ocultar el botó de pantalla completa",
       "no_padding": "Eliminar el farciment i la vora (amplada completa)",
       "static_map": "Mapa estàtic (desactivar interaccions)",
-      "autoplay": "Reproduir automàticament l'animació del mapa"
+      "autoplay": "Reproduir automàticament l'animació del mapa",
+      "autoplay_overlays": "Reproduir automàticament només aquestes capes (buit: totes)"
     },
     "options": {
       "default_mode": {

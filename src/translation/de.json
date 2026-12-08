@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "Vollbild-Schaltfläche ausblenden",
       "no_padding": "Padding und Rahmen entfernen (volle Breite)",
       "static_map": "Statische Karte (Interaktionen deaktivieren)",
-      "autoplay": "Kartenanimation automatisch abspielen"
+      "autoplay": "Kartenanimation automatisch abspielen",
+      "autoplay_overlays": "Nur diese Ebenen automatisch abspielen (leer: alle)"
     },
     "options": {
       "default_mode": {
