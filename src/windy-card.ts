@@ -7,6 +7,7 @@ import {
   LovelaceCardEditor,
   WindyCardConfig,
   LovelaceGridOptions,
+  MapCrop,
 } from './types.js';
 import { localize } from './localize.js';
 import cardStyles from './styles/card.styles.scss';
@@ -49,6 +50,42 @@ const isLatitude = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 90;
 const isLongitude = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 180;
+
+const CROP_SIDES = ['top', 'right', 'bottom', 'left'] as const;
+const MAX_CROP_PX = 500;
+
+/**
+ * `map_crop` from YAML: each side a whole number of pixels from 0 to 500. Sides that are
+ * missing or not numbers count as 0, and a crop of all zeros is no crop at all.
+ */
+const parseMapCrop = (value: unknown): MapCrop | undefined => {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(
+      `Invalid map_crop ${JSON.stringify(value)}: give pixels per side, e.g. map_crop: { right: 60, bottom: 90 }`,
+    );
+  }
+  const crop: MapCrop = {};
+  for (const side of CROP_SIDES) {
+    const px = Math.round(Number((value as Record<string, unknown>)[side]));
+    if (Number.isFinite(px) && px > 0) crop[side] = Math.min(px, MAX_CROP_PX);
+  }
+  return Object.keys(crop).length > 0 ? crop : undefined;
+};
+
+/**
+ * Where the iframe sits inside its clipping container. Windy's embed is cross-origin, so the
+ * card cannot style its controls away; instead the frame is made larger than the container by
+ * the crop on each side and shifted up/left, so the controls along those edges fall outside
+ * the visible area while the visible map keeps the container's size.
+ */
+const frameGeometry = (crop: MapCrop | undefined): string => {
+  if (!crop) return 'position: absolute; top: 0; left: 0; width: 100%; height: 100%;';
+  const { top = 0, right = 0, bottom = 0, left = 0 } = crop;
+  return (
+    `position: absolute; top: ${-top}px; left: ${-left}px; ` +
+    `width: calc(100% + ${left + right}px); height: calc(100% + ${top + bottom}px);`
+  );
+};
 
 /** A list of layers from YAML: a proper list, or a comma-separated string. Anything else is empty. */
 const parseOverlayList = (value: unknown): string[] => {
@@ -107,6 +144,9 @@ export class WindyCard extends LitElement implements LovelaceCard {
     }
     if (newConfig.autoplay_overlays) {
       newConfig.autoplay_overlays = parseOverlayList(newConfig.autoplay_overlays);
+    }
+    if (newConfig.map_crop !== undefined) {
+      newConfig.map_crop = parseMapCrop(newConfig.map_crop);
     }
 
     if (newConfig.overlay_loop_delay !== undefined) {
@@ -835,6 +875,7 @@ export class WindyCard extends LitElement implements LovelaceCard {
     respectStaticLock: boolean = true,
     allowFullscreen: boolean = false,
     useAspectRatio: boolean = true,
+    crop?: MapCrop,
   ) {
     // `aspect_ratio` sizes the map. The spot forecast is a widget of its own with a fixed
     // layout, so stretching it to the map's ratio only padded it with empty space.
@@ -939,6 +980,7 @@ export class WindyCard extends LitElement implements LovelaceCard {
     // Fullscreen overrides the inline geometry rather than swapping templates, so Lit keeps
     // the same iframe element alive and the map does not reload when entering/leaving.
     const fullscreenGeometry = 'position: fixed; inset: 0; width: auto; height: auto; padding: 0;';
+    const clip = crop ? 'overflow: hidden;' : '';
 
     if (ratioPadding && !height) {
       return html`
@@ -948,11 +990,11 @@ export class WindyCard extends LitElement implements LovelaceCard {
             isFullscreen
               ? fullscreenGeometry
               : `padding-bottom: ${ratioPadding}; position: relative; width: 100%; height: 0;`
-          }"
+          } ${clip}"
           @dblclick=${dblClickHandler}
         >
           <iframe
-            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; ${pointerEvents}"
+            style="${frameGeometry(crop)} border: none; ${pointerEvents}"
             src="${url}"
             title="${title}"
             allow="${allow}"
@@ -968,7 +1010,13 @@ export class WindyCard extends LitElement implements LovelaceCard {
     return html`
       <div
         class="iframe-container ${isFullscreen ? 'fullscreen' : ''}"
-        style="${isFullscreen ? fullscreenGeometry : 'position: relative; width: 100%;'}"
+        style="${
+          isFullscreen
+            ? fullscreenGeometry
+            : crop
+              ? `position: relative; width: 100%; height: ${height ?? defaultHeight}px;`
+              : 'position: relative; width: 100%;'
+        } ${clip}"
         @dblclick=${dblClickHandler}
       >
         <iframe
@@ -980,8 +1028,8 @@ export class WindyCard extends LitElement implements LovelaceCard {
           sandbox="${IFRAME_SANDBOX}"
           @load=${this._handleFrameLoad}
           style="${
-            isFullscreen
-              ? `position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: block; ${pointerEvents}`
+            isFullscreen || crop
+              ? `${frameGeometry(crop)} border: none; display: block; ${pointerEvents}`
               : `border: none; display: block; ${pointerEvents}`
           }"
         ></iframe>
@@ -1065,7 +1113,7 @@ export class WindyCard extends LitElement implements LovelaceCard {
     // The frame title is what a screen reader announces for the embed, so it belongs in
     // the translations like every other user-facing string.
     const title = localize(this.hass, 'component.windy-card.card.map_frame') ?? 'Windy Map';
-    return this._renderIframeWithWrapper(this._mapUrl, 450, title, true, true, true);
+    return this._renderIframeWithWrapper(this._mapUrl, 450, title, true, true, true, true, this._config.map_crop);
   }
 
   private _computeForecastUrl(): string {
