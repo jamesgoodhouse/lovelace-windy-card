@@ -81,6 +81,14 @@ export interface LovelaceCardEditor {
   setConfig(config: LovelaceCardConfig): void;
 }
 
+/** Pixels of the Windy map to clip away on each edge (see `map_crop`). */
+export interface MapCrop {
+  top?: number;
+  right?: number;
+  bottom?: number;
+  left?: number;
+}
+
 export interface WindyCardConfig extends LovelaceCardConfig {
   title?: string;
   default_mode?: 'map' | 'forecast' | 'map_only' | 'forecast_only';
@@ -110,6 +118,7 @@ export interface WindyCardConfig extends LovelaceCardConfig {
   static_map?: boolean;
   autoplay?: boolean;
   autoplay_overlays?: string[];
+  map_crop?: MapCrop;
   update_interval?: number;
   overlay_loop?: string[];
   overlay_loop_delay?: number;

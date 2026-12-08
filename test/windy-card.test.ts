@@ -779,6 +779,60 @@ describe('WindyCard', () => {
     });
   });
 
+  describe('map_crop', () => {
+    function renderPanel(card: WindyCard, mode: 'map' | 'forecast' = 'map'): HTMLElement {
+      const container = document.createElement('div');
+      const method = mode === 'map' ? '_renderMap' : '_renderForecast';
+      render((card as unknown as Record<string, () => unknown>)[method](), container);
+      return container;
+    }
+    const styleOf = (el: Element | null | undefined) => (el?.getAttribute('style') ?? '').replace(/\s+/g, ' ');
+    const cropOf = (card: WindyCard) => (card as unknown as { _config: WindyCardConfig })._config.map_crop;
+
+    it('oversizes the map frame by the crop and clips it in the ratio wrapper', () => {
+      const container = renderPanel(makeCard({ aspect_ratio: '16:9', map_crop: { top: 10, right: 60, bottom: 90 } }));
+      expect(styleOf(container.querySelector('.iframe-container'))).toContain('overflow: hidden');
+      const frame = styleOf(container.querySelector('iframe'));
+      expect(frame).toContain('top: -10px; left: 0px;');
+      expect(frame).toContain('width: calc(100% + 60px); height: calc(100% + 100px);');
+    });
+
+    it('gives a fixed-height container its height so the absolute frame has room', () => {
+      const container = renderPanel(makeCard({ height: 300, map_crop: { bottom: 80 } }));
+      const box = styleOf(container.querySelector('.iframe-container'));
+      expect(box).toContain('height: 300px;');
+      expect(box).toContain('overflow: hidden');
+      expect(styleOf(container.querySelector('iframe'))).toContain('height: calc(100% + 80px)');
+    });
+
+    it('leaves the map untouched without a crop', () => {
+      const container = renderPanel(makeCard({ aspect_ratio: '16:9' }));
+      expect(styleOf(container.querySelector('.iframe-container'))).not.toContain('overflow');
+      expect(styleOf(container.querySelector('iframe'))).toContain('top: 0; left: 0; width: 100%; height: 100%;');
+    });
+
+    it('never crops the forecast', () => {
+      const container = renderPanel(makeCard({ map_crop: { bottom: 80 } }), 'forecast');
+      expect(styleOf(container.querySelector('.iframe-container'))).not.toContain('overflow');
+      expect(styleOf(container.querySelector('iframe'))).not.toContain('calc');
+    });
+
+    it('rounds, clamps and drops sides that are not positive numbers', () => {
+      const card = makeCard({
+        map_crop: { top: -5, right: '40.6', bottom: 9999, left: 'abc' } as unknown as WindyCardConfig['map_crop'],
+      });
+      expect(cropOf(card)).toEqual({ right: 41, bottom: 500 });
+    });
+
+    it('treats an all-zero crop as no crop', () => {
+      expect(cropOf(makeCard({ map_crop: { top: 0, bottom: 0 } }))).toBeUndefined();
+    });
+
+    it('rejects a map_crop that is not a mapping', () => {
+      expect(() => makeCard({ map_crop: 60 as unknown as WindyCardConfig['map_crop'] })).toThrow(/Invalid map_crop/);
+    });
+  });
+
   describe('accessible names', () => {
     function renderPanel(card: WindyCard, mode: 'map' | 'forecast' = 'map'): HTMLElement {
       const container = document.createElement('div');

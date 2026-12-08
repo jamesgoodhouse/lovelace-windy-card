@@ -151,6 +151,7 @@ own height (185px, or `height` if you set one) in every mode.
 | `show_pressure`          | boolean | `false` | Overlay pressure isolines (not available for radar/satellite)                       |
 | `hide_message`           | boolean | `false` | Hide the Windy promotional message                                                  |
 | `hide_fullscreen_button` | boolean | `false` | Remove the full screen button from the map toolbar (also disables double-tap)       |
+| `map_crop`               | object  | —       | Clip pixels off the map's edges to hide Windy's own controls (see below)            |
 | `allow_geolocation`      | boolean | `false` | Let Windy use your precise location instead of guessing it from your IP (see below) |
 
 #### Precise location (`allow_geolocation`)
@@ -160,7 +161,25 @@ Grants the Windy iframe the browser's geolocation permission, so the **radar** o
 - **HTTPS only, and it fails silently.** Geolocation requires a secure context. Over plain `http://<local-ip>:8123` you get _no prompt, no error, and no change_ — the dot simply stays IP-located, which looks exactly like a broken option rather than an unavailable one. If nothing happens, check the address bar first: you need Nabu Casa, a reverse proxy with TLS, or local TLS. (`http://localhost:8123` counts as secure.) The card logs a warning to the browser console in this case.
 - **The browser will prompt.** You get a one-time location request on the Home Assistant origin. That is why the option is off by default. The permission is per-origin, so if you reach Home Assistant on both a local address and a remote one, only the secure origin gets the accurate dot.
 
-### Full Screen
+#### Hiding Windy's controls (`map_crop`)
+
+Windy runs in a cross-origin iframe, so the card cannot restyle or remove its zoom buttons, layer picker or timeline. What it can do is crop them off: `map_crop` makes the iframe larger than the map area by the given number of pixels on each side, and clips the overflow. The map you see keeps its size; Windy's controls along the cropped edges just fall outside it.
+
+```yaml
+type: custom:windy-card
+overlay: radar
+autoplay: true
+map_crop:
+  right: 60 # zoom buttons
+  bottom: 110 # timeline, play button and colour legend
+```
+
+- Sides are `top`, `right`, `bottom` and `left`, in pixels from 0 to 500. Leave a side out to keep that edge.
+- Windy places its controls by the size of the frame, so the right numbers depend on your card's size. Start small and raise them until the controls disappear on the device that shows the dashboard.
+- Windy centres the map on the frame, not on what's left visible. Cropping one side more than the other shifts the visible centre by half the difference, so with `right: 60` the location sits 30px left of the middle.
+- Windy switches to its desktop layout when the frame gets wide enough, and the controls move. If they reappear somewhere else after you raise `right` or `left`, that is why: use smaller numbers.
+- Keep the Windy logo in the top-left visible. It is Windy's attribution for the free embed.
+- Only the map is cropped. The spot forecast is left as it is.
 
 The map toolbar has a full screen button (<kbd>⛶</kbd>) that expands the map to fill the whole screen — handy on wall tablets. Press it again or hit <kbd>Esc</kbd> to go back.
 
