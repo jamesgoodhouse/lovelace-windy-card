@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "Nascondi pulsante schermo intero",
       "no_padding": "Rimuovi margini e bordo (larghezza piena)",
       "static_map": "Mappa statica (disabilita interazioni)",
-      "autoplay": "Riproduzione automatica animazione"
+      "autoplay": "Riproduzione automatica animazione",
+      "autoplay_overlays": "Riproduzione automatica solo per questi livelli (vuoto: tutti)"
     },
     "options": {
       "default_mode": {

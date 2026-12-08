@@ -388,6 +388,45 @@ describe('WindyCard', () => {
       const src2 = getIframeSrc(card2);
       expect(src2).not.toContain('&play=true');
     });
+
+    it('plays only the layers named in autoplay_overlays', () => {
+      expect(getIframeSrc(makeCard({ overlay: 'radar', autoplay: true, autoplay_overlays: ['radar'] }))).toContain(
+        '&play=true',
+      );
+      expect(getIframeSrc(makeCard({ overlay: 'wind', autoplay: true, autoplay_overlays: ['radar'] }))).not.toContain(
+        '&play=true',
+      );
+    });
+
+    it('compares autoplay_overlays by canonical layer id and accepts a comma-separated string', () => {
+      const card = makeCard({
+        overlay: 'rainAccu',
+        autoplay: true,
+        autoplay_overlays: 'radar, rainaccu' as unknown as string[],
+      });
+      expect(getIframeSrc(card)).toContain('&play=true');
+    });
+
+    it('does not play anything from autoplay_overlays alone', () => {
+      const card = makeCard({ overlay: 'radar', autoplay_overlays: ['radar'] });
+      expect(getIframeSrc(card)).not.toContain('&play=true');
+    });
+
+    it('plays the radar step of a loop but not the wind step', () => {
+      const card = makeCard({ overlay_loop: ['radar', 'wind'], autoplay: true, autoplay_overlays: ['radar'] });
+      const mapUrl = () => (card as unknown as { _computeMapUrl: () => string })._computeMapUrl();
+      expect(mapUrl()).toContain('overlay=radar');
+      expect(mapUrl()).toContain('&play=true');
+
+      (card as unknown as { _loopIndex: number })._loopIndex = 1;
+      expect(mapUrl()).toContain('overlay=wind');
+      expect(mapUrl()).not.toContain('&play=true');
+    });
+
+    it('plays every layer when autoplay_overlays is empty', () => {
+      const card = makeCard({ overlay: 'wind', autoplay: true, autoplay_overlays: [] });
+      expect(getIframeSrc(card)).toContain('&play=true');
+    });
   });
 
   describe('URL generation — location resolution', () => {

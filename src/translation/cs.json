@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "Skrýt tlačítko celé obrazovky",
       "no_padding": "Odstranit okraje a rámeček (plná šířka)",
       "static_map": "Statická mapa (zakázat ovládání)",
-      "autoplay": "Automaticky přehrávat animaci mapy"
+      "autoplay": "Automaticky přehrávat animaci mapy",
+      "autoplay_overlays": "Automaticky přehrávat jen tyto vrstvy (prázdné: všechny)"
     },
     "options": {
       "default_mode": {

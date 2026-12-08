@@ -62,7 +62,8 @@
       "hide_fullscreen_button": "Ocultar botón de pantalla completa",
       "no_padding": "Quitar relleno y borde (ancho completo)",
       "static_map": "Mapa estático (deshabilitar interacciones)",
-      "autoplay": "Reproducción automática del mapa"
+      "autoplay": "Reproducción automática del mapa",
+      "autoplay_overlays": "Reproducción automática solo en estas capas (vacío: todas)"
     },
     "options": {
       "default_mode": {

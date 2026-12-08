@@ -109,6 +109,7 @@ export interface WindyCardConfig extends LovelaceCardConfig {
   no_padding?: boolean;
   static_map?: boolean;
   autoplay?: boolean;
+  autoplay_overlays?: string[];
   update_interval?: number;
   overlay_loop?: string[];
   overlay_loop_delay?: number;
